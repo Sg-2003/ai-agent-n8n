@@ -1,0 +1,195 @@
+{
+  "name": "Ai-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4a885176-fa6b-4f23-ba71-98ff6d80f749",
+      "name": "When chat message received",
+      "webhookId": "a05986c1-7abc-4521-9a23-ba7e8528790d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Analyze the Google Sheets data and generate a professional business report.\n\nIMPORTANT:\n- Return ONLY valid HTML.\n- Do NOT use Markdown.\n- Do NOT use ###, ##, **, *, or \\n.\n- Do NOT wrap the output in ```html.\n- Do NOT include <html> or <body> tags.\n\nUse only these HTML tags:\n<h1>\n<h2>\n<h3>\n<p>\n<ul>\n<li>\n<strong>\n<hr>\n\nThe report should contain:\n\n1. Performance Summary Report\n2. Overall Team Performance\n3. Key Performance Indicators\n4. Areas for Improvement\n5. Recommendations\n6. Closing Note\n\nMake the report suitable for sending directly in a professional email.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e40d40f8-aba7-4f39-8e86-b3d4b7de7a85",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        208
+      ],
+      "id": "378a6f3e-4f21-4ff9-a654-eed02933e579",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fTtbWGl4LOEBtcYi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "911408ec-55cf-4108-8209-e29b6fda6137",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1lRYJ9R17dEzaizP3_UiKgx1FFsAOR39o8s3RNMYBqto",
+          "mode": "list",
+          "cachedResultName": "SPRINT Training Feedback",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lRYJ9R17dEzaizP3_UiKgx1FFsAOR39o8s3RNMYBqto/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "May2026",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        192
+      ],
+      "id": "30912858-4f03-4912-a99f-4fe43a22a893",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5Bpzf4ea0OPQ6IZg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "sgsukumar321@gmail.com",
+        "toEmail": "gopesukumar05@gmail.com",
+        "subject": "SPRINT Performance Analysis Report",
+        "html": "={{ $node[\"AI Agent\"].json[\"output\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        32
+      ],
+      "id": "342baa65-b914-4762-8e42-e8a06a0c27ac",
+      "name": "Send an Email",
+      "webhookId": "ea748679-0d73-4e5c-8d6a-9733837ee1b0",
+      "credentials": {
+        "smtp": {
+          "id": "koa2LhEsSx8ZEbQc",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "de03e18f-fc9b-47dc-8603-bcb1a2c654c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6bfb3697f705cba76fb56e32b659574db8a36243922473d4fc14dd25664da90"
+  },
+  "nodeGroups": [],
+  "id": "I33SsGSHzmmcKlJP",
+  "tags": []
+}
